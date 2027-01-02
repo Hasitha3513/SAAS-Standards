@@ -340,6 +340,31 @@ assert not migration_proof('M08','M08','other','fixture',True)
 assert not migration_proof('M08','M08','fixture','fixture',False)
 assert db.execute('PRAGMA integrity_check').fetchone()==('ok',)
 assert not db.execute('PRAGMA foreign_key_check').fetchall()
+# Product example and monthly-close arithmetic. These are reference tests only.
+from fractions import Fraction
+def room_free(start, finish, confirmed):
+    if start >= finish:
+        raise ValueError('invalid interval')
+    return not any(a < finish and start < b for a,b in confirmed)
+assert room_free(600,660,[(540,600)])
+assert not room_free(570,630,[(540,600)])
+assert not room_free(510,660,[(540,600)])
+try:
+    room_free(600,600,[])
+except ValueError:
+    pass
+else:
+    raise AssertionError('zero duration')
+eligible = [(day,person) for day in range(1,31) for person in ('a','b')]
+eligible += [(day,'c') for day in range(16,31)] + [(16,'c')]
+assert len(set(eligible)) == 75
+assert Fraction(len(set(eligible))*3000,30)+600 == 8100
+for view in ('mindmap','flowchart TD'):
+    assert any(x.startswith(view) for x in blocks(1,'mermaid'))
+assert any(x.startswith('sequenceDiagram') for x in blocks(42,'mermaid'))
+for heading in ('Use-case diagram','activity diagram','sequence diagram','Data-flow diagram','decision logic'):
+    assert heading in docs[44]
+
 print('Offline checks passed',len(ops),'operations',len(schemas),'schemas')
 ```
 

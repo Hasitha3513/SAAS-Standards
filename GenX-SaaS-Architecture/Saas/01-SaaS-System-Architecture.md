@@ -89,3 +89,63 @@ The directory owns the company reservation. Commerce owns quotes, consent refere
 ## First working system
 
 Implement the reusable directory, enrollment, identity and payer appointment before checkout. Prove one product from accepted terms to the first payment using the chapter 52 pilot. Add the second adapter without changing the directory or ledger. Keep initial invitations independent of commercial orders.
+
+## From a SaaS idea to a running product
+
+The shared platform answers who can use a product, when they can use it and what the company owes. Each product team defines what the user can accomplish inside the product. Use this mind map with the product owner. Mark every leaf as shared, product-owned or out of scope with a reason.
+
+```mermaid
+mindmap
+  root((GenxSolutions SaaS))
+    Customer outcomes
+      Actors and goals
+      Workflows and exceptions
+      Reports and success measures
+    Shared platform
+      Company and verified route
+      Identity and role appointment
+      Catalogue and consent
+      Seats and entitlements
+      Monthly close and payment
+    Product domain
+      Business objects and states
+      Decisions and algorithms
+      Commands and data ownership
+      External integrations
+    Delivery
+      Supported stack and migrations
+      Tenant isolation and retention
+      Tests and observability
+      Recovery and rollback
+```
+
+### End-to-end lifecycle
+
+```mermaid
+flowchart TD
+  A[Publish reviewed product and price] --> B[Approve enrollment and verify route]
+  B --> C[Invite owner and admin]
+  C --> D[Owner appoints verified payer]
+  D --> E[Preview and accept terms]
+  E --> F{Ready and required prepayment cleared?}
+  F -->|No| H[Wait or cancel under chapter 42]
+  F -->|Yes| G[Activate effective grant and eligible seats]
+  G --> I[Execute authorized product use cases]
+  I --> J[Close each group and currency]
+  J --> K{Positive charge?}
+  K -->|No| L[Issue zero statement]
+  K -->|Yes| M[Issue invoice]
+  M --> N{Collection outcome}
+  N -->|Unknown| O[Block electronic debit and reconcile]
+  O -->|Verified outcome| N
+  N -->|Confirmed| P[Allocate matched funds]
+  N -->|Failed| Q[Apply approved recovery rules]
+  L --> R[Renew, change or exit]
+  P --> R
+  Q --> R
+  R -->|Renew| G
+  R -->|Change| E
+  R -->|Exit| S[Revoke access, final close and retention review]
+```
+
+This is the monthly path. Prepaid orders use chapter 42. A successful product operation never proves a subscription payment. For a product-level walkthrough use [44 · Product design and integration](44-Standard-Product-Integration-Contract.md).

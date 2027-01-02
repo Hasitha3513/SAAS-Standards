@@ -123,3 +123,66 @@ For a zero result store statement ID, group, local period, currency, policy vers
 ## Close and debit invariants
 
 Classify a successful CloseMonthlyPeriod job as INVOICE or ZERO_STATEMENT using the committed run. Other jobs carry no resultKind. Require the mutable balance revision on every posted line. An UNKNOWN attempt changes payment availability independently of collectible, tax and service dates. Apply the invoice lock and recovery order in chapter 47.
+
+## Monthly close algorithm and payment sequence
+
+The input is a frozen snapshot of one group and local month. Monetary results are in the group currency. Treat calendar dates and quantities as exact values until the approved rounding step.
+
+```text
+close(key):
+    authorize close and lock or resume the unique run for key
+    if finalized: return saved kind and document ID
+    freeze the cutoff, effective terms, eligibility and policy versions
+    for each product and local day in the period:
+        people = distinct eligible monthly assignees after trial and prepaid exclusions
+        add exact monthly tier total for people divided by days in the month
+    add eligible recurring extras, unique completions and confirmed meter charges
+    apply eligible bundle and discount rules, then approved tax and rounding
+    if total > 0: post invoice and applicable financial entries
+    if total == 0: persist zero statement with no receivable
+    if total < 0: stop ordinary close and route to linked correction review
+    commit final result, posting effects, audit and outbox together
+    return saved kind and document ID
+```
+
+Example in minor units for a 30-day month with no tax or discounts. Two people at 3,000 each for 30 days and another for 15 days produce 75 person-days. A company add-on costs 600 once. The result is 75 × 3,000 / 30 + 600 = 8,100. A repeated event for the same person on the same day changes nothing. The trial-only case without extras produces a zero statement.
+
+```mermaid
+sequenceDiagram
+  participant W as Close worker
+  participant B as Billing service
+  participant D as Ledger
+  actor P as Authorized payer
+  participant G as Provider
+  W->>B: CloseMonthlyPeriod with scoped key
+  B-->>W: 202 and job ID
+  B->>D: Lock run and post or read saved result
+  W->>B: ReadJobs
+  B-->>W: Successful kind and resource ID
+  alt Zero statement
+    P->>B: ReadStatement for group and month
+    B-->>P: Statement with no payment
+  else Invoice
+    P->>B: ReadInvoice and StartPayment ONE_TIME
+    alt Blocked at intake
+      B-->>P: 409 UNKNOWN_ATTEMPT
+    else Accepted
+      B-->>P: 202 and payment job ID
+      B->>D: Recheck authority and invoice under lock
+      alt Another attempt became unknown
+        B->>D: Release unsent hold and fail queued job
+      else Cleared
+        B->>D: Commit exposure and provider reference
+        B->>G: Dispatch once
+        alt Outcome uncertain
+          B->>D: Block this invoice and preserve exposure
+          B->>G: Reconcile original reference
+        else Verified settlement
+          B->>D: Match receipt and allocate once
+        end
+      end
+    end
+  end
+```
+
+Follow chapter 47 for verified failure, partial settlement, disputes, manual deposits and late reconciliation. A job receipt alone never settles an invoice.

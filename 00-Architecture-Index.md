@@ -26,6 +26,16 @@
 
 Use API 3.1.0 under /v3 for the first build. Chapter 53 defines the release gates. This baseline settles the design decisions. Pilot values remain configurable and operational approval requires measured evidence.
 
+## Design every product end to end
+
+මේ files 54 shared platform එකේ නීති සහ සැලසුම විස්තර කරනවා. අලුත් system එකේ domain logic, දත්ත, පරිශීලකයන් සහ exceptions වෙනම නිර්වචනය කරන්න. පළමු feature එක හදන්න කලින් පහත පියවර භාවිත කරන්න.
+
+1. [01 · Mind map and lifecycle](GenX-SaaS-Architecture/Saas/01-SaaS-System-Architecture.md) — identify the shared services and the new product’s responsibilities.
+2. [44 · Worked product example](GenX-SaaS-Architecture/Saas/44-Standard-Product-Integration-Contract.md) — model use cases, activity, sequence, data flow, decisions and algorithms for each critical workflow.
+3. [42 · Monthly calculation and payment sequence](GenX-SaaS-Architecture/Saas/42-Billing-Calculation-and-Payment-States.md) — connect eligible usage and seats to the shared invoice and collection rules.
+4. [51 · Technology selection](GenX-SaaS-Architecture/Saas/51-Infrastructure-and-Deployment.md) — verify supported versions and record product-specific exceptions.
+5. [16 · Product evidence](GenX-SaaS-Architecture/Saas/16-Shared-Acceptance-Architecture.md) and [53 · Verification](GenX-SaaS-Architecture/Saas/53-Automated-Testing-and-Release-Pipeline.md) — link each business rule to a test, owner and result. Repeat when the feature changes.
+
 ## Start a new product
 
 1. Register its owner, product code, workload identity and lifecycle handlers. Reuse GenxSolutions billing and identity instead of copying those services.

@@ -6,6 +6,10 @@ The 54 Markdown chapters define a shared multi-product pilot. R701–R706 cover 
 
 **Start here** — Read 40–43 for shared contracts. Implement one product adapter from 44 and a second synthetic adapter. Apply the identity, integrity and collection rules in 45–49. Use 50–53 to configure the environment and verify the rollout. The v3 API changes client payloads and requires a compatibility plan.
 
+## Applying the baseline to another industry
+
+Use the [platform mind map](GenX-SaaS-Architecture/Saas/01-SaaS-System-Architecture.md) and [worked product design](GenX-SaaS-Architecture/Saas/44-Standard-Product-Integration-Contract.md) before adding a module. The example traces one booking from user request through authorization, concurrency, persistence and notification. Replace the business rules for each industry. The 161 shared scenarios remain separate from product tests.
+
 ## Final decisions
 
 The existing 54 chapters now specify the first two enrollment invitations before checkout, a verified owner appointing a different payer, and an invoice-level stop on electronic reservations while an attempt is UNKNOWN. Initial setup never creates a paid day. An unresolved 3,000 of a 10,000 invoice leaves zero electronic availability until verified resolution.

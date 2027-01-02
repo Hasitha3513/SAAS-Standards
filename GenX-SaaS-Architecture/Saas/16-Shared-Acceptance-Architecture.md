@@ -251,3 +251,14 @@ Use independent fixtures unless an exercise requires a sequence. The 20 checks b
 | R907 | G1 and G2 | Release | Withhold each R812 evidence item in turn. Try an M07-only result and a mismatched M08 checksum | Missing R812a blocks freeze. Missing or invalid R812b blocks paid pilot. Both evidence links retained | Pending |
 
 Use G1 for interface, role and deterministic tests. Repeat affected cases on integrated services for G2. Keep R805 at G1 including the zero-order path. R812a and R812b are evidence labels for R812, counted once in the 161 scenarios.
+
+## Product acceptance record
+
+For each critical product use case, keep one row in the product repository. The 161 shared scenarios cover platform behavior. Product teams own their additional cases. Use chapter 44 as the first example.
+
+| Use case | Decision and boundary | Implementation link | Required tests | Owner and evidence |
+|---|---|---|---|---|
+| BK01 | A current coordinator can reserve a free room only inside the tenant calendar | Product POST /bookings, scoped request record, room lock, booking and outbox | BK01-A through D, expired grant, failed delivery and restart | Scheduling lead, pending service tests |
+| Monthly close | One result per tenant, group, currency and local month | CloseMonthlyPeriod, ReadJobs, billing_run and document | R906, FX16, duplicate close and late usage | Billing lead, pending service tests |
+
+Before coding, review the mind map, actors, activity branches, message sequence, data boundaries and algorithm with the domain owner. For each alternative path record the expected output, writes, forbidden effects and retry policy. Before release, attach measured results and redacted evidence to the exact build. A changed decision requires updated views and tests. For the booking example, a successful room reservation must never create a subscription seat or payment by itself.

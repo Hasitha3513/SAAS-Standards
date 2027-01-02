@@ -51,3 +51,16 @@ Use a production-compatible PostgreSQL staging cluster, provider simulator and t
 ## First rollout sequence
 
 Deploy the 3.1.0 clients and compatible M08 readers in staging. Prove enrollment and a first monthly invoice with one product, then add a second adapter and tenant for chapter 52. Verify payment recovery on separate sessions. Require R812b evidence before a paid cohort and R814 approval before production.
+
+## Technology selection for each new product
+
+Use supported stable releases at implementation time. The following reference choices were reviewed on 2027-01-02. They are candidates for a new TypeScript product. Existing products may retain a supported stack when it meets the same integration, recovery and isolation tests.
+
+| Layer | Reference choice and source | Acceptance check |
+|---|---|---|
+| Web client | TypeScript, [React 19](https://react.dev/versions) and [Vite 8.4](https://vite.dev/releases) | Browser support, keyboard navigation, bundles, dependency compatibility and client contract tests |
+| API and workers | [Node.js 26 LTS](https://nodejs.org/en/about/previous-releases) for a TypeScript service | Confirm supported runtime, driver compatibility, graceful worker drain and queue replay |
+| Durable storage | [PostgreSQL 19](https://www.postgresql.org/support/versioning/) where supported by the selected host | Verify extensions, migrations through M08, competing transactions, backup and timed restore |
+| Integration and operations | Chapter 43 OpenAPI document, Linux containers, transactional outbox and OpenTelemetry | Verify generated clients, isolation, telemetry redaction and release rollback |
+
+At kickoff and before each upgrade, consult the official release pages again. Record the selected exact patch, source, support horizon, package lock, image digest, owner and fallback version in the product repository. Check provider and extension availability before adoption. Test migration and rollback in staging. Adopt a newer major only after compatibility and recovery checks pass. Keep technology versions independent of the shared API contract version.
